@@ -27,7 +27,10 @@ def list_atlas(conn, code):
 def add_replicate(conn, code, position, body):
     leaf(conn, code, position)
     conn.execute("SELECT 1 FROM picture_editions WHERE code=%s FOR UPDATE", (code,)).fetchone()
-    return conn.execute(
+    row = conn.execute(
         "INSERT INTO atlas_replicates(edition,leaf_no,sample_ref,shape_bits) VALUES (%s,%s,%s,%s) RETURNING *",
         (code, position, body.sample_ref, body.shape_bits),
     ).fetchone()
+    from domain import page_model
+    page_model.attach_replicate(conn, code, position, body.sample_ref)
+    return row

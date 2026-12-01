@@ -1,6 +1,8 @@
 """Set up fictional lending copies and reproducible synthetic shapes for two printings."""
 from random import Random
 
+from domain import page_model
+
 
 def changed(bits, index):
     return bits[:index] + str(1 - int(bits[index])) + bits[index + 1:]
@@ -54,3 +56,4 @@ def seed(conn):
                     [(code, number, f"{code}-{number}-A", master),
                      (code, number, f"{code}-{number}-B", changed(master, (2 * number) % 24))],
                 )
+    page_model.ensure_initial_versions(conn)

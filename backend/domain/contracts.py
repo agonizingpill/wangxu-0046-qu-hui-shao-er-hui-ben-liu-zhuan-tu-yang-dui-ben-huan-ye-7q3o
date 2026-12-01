@@ -66,3 +66,26 @@ class BindInput(Input):
 class ReplicateInput(Input):
     sample_ref: Code
     shape_bits: Bits
+
+
+class Allocation(StrEnum):
+    TRAINING = "training"
+    BLIND = "blind"
+
+
+class GroupInput(Input):
+    group_ref: Code
+    leaf_no: int = Field(ge=1, le=64)
+    allocation: Allocation
+
+
+class ModelVersionInput(Input):
+    version: Code
+
+
+class EvaluationInput(Input):
+    candidate_version: int = Field(gt=0)
+
+
+class PromotionInput(Input):
+    evaluation_id: int = Field(gt=0)

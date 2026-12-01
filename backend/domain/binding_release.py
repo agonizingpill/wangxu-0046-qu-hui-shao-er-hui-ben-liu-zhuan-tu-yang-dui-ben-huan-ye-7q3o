@@ -1,6 +1,6 @@
 """Seal the same-printing upright leaf after trace, visual and reuse checks."""
 from core.errors import DomainError
-from domain.bit_weights import corpus, digest
+from domain import page_model
 from domain.contracts import Source
 from domain.edition_atlas import edition, leaf
 from domain.leaf_capture import latest
@@ -25,8 +25,11 @@ def release(conn, code, proof, actor):
     edition_ref = edition(conn, repair["edition"])
     if candidate["origin"] == Source.WORKSHOP and edition_ref["copy_policy"] != "workshop_authorized":
         raise DomainError(409, "This printing does not authorize a workshop-reproduced leaf")
-    if result["atlas_sha256"] != digest(corpus(conn, repair["edition"])):
-        raise DomainError(409, "Atlas reference evidence changed; repeat the shape comparison")
+    if result.get("model_version_id") is None:
+        raise DomainError(409, "Folio comparison predates model versioning; rerun the shape comparison")
+    pinned = page_model.get_version(conn, result["model_version_id"])
+    if result["training_sha256"] != pinned["training_sha256"]:
+        raise DomainError(409, "Model reference evidence changed; repeat the shape comparison")
     match = result["nearest"][0]
     if not result["clear_match"] or match["leaf_no"] != repair["leaf_no"] or match["rotation"]:
         raise DomainError(409, "Capture must resolve to the expected page in upright orientation")
